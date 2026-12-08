@@ -1,0 +1,192 @@
+{% extends 'publicheader.html' %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Public Registration</title>
+    <style>
+        
+        .container_a {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="tel"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        small {
+            display: block;
+            margin-top: 5px;
+        }
+        .error {
+            color: red;
+        }
+        .success {
+            color: green;
+        }
+    </style>
+</head>
+<body>
+  <div class="py-5">
+    <div class="container_a">
+        <br>
+        {% comment %} <h1>Public Registration</h1> {% endcomment %}
+        <form method="post" action="{% url 'pregister' %}">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="id_name">Name:</label>
+                {{ form.name }}
+            </div>
+            
+            <div class="form-group">
+                <label for="id_contact">Contact:</label>
+                {{ form.contact }}
+            </div>
+            
+            <div class="form-group">
+                <label for="id_email">Email:</label>
+                {{ form2.email }}
+            </div>
+            
+            <div class="form-group">
+                <label for="id_password">Password:</label>
+                {{ form2.password }}
+            </div>
+            
+            <button type="submit">Register</button>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          const validators = [];
+        
+          // Reusable validation function
+          function handleValidation(input, pattern, validMsg, invalidMsg) {
+            const feedback = document.createElement('small');
+            feedback.style.display = 'block';
+            input.parentNode.appendChild(feedback);
+        
+            function validate() {
+              const value = input.value.trim();
+              if (!value) {
+                feedback.textContent = '❌ This field is required';
+                feedback.style.color = 'red';
+                return false;
+              } else if (!pattern.test(value)) {
+                feedback.textContent = '❌ ' + invalidMsg;
+                feedback.style.color = 'red';
+                return false;
+              } else {
+                feedback.textContent = '✅ ' + validMsg;
+                feedback.style.color = 'green';
+                return true;
+              }
+            }
+        
+            input.addEventListener('input', validate);
+            validators.push(validate);
+          }
+        
+          // ✅ Name validation (letters and spaces only)
+          const nameInput = document.querySelector('input[name="name"]');
+          if (nameInput) {
+            handleValidation(
+              nameInput,
+              /^[A-Za-z ]+$/,  // No limit on characters
+              'Valid name',
+              'Name must contain only letters and spaces'
+            );
+          }
+        
+          // ✅ Contact validation (10 digits)
+          const contactInput = document.querySelector('input[name="contact"]');
+          if (contactInput) {
+            handleValidation(
+              contactInput,
+              /^\d{10}$/,
+              'Valid phone number',
+              'Enter a valid 10-digit phone number'
+            );
+          }
+        
+          // ✅ Email validation
+          const emailInput = document.querySelector('input[name="email"]');
+          if (emailInput) {
+            handleValidation(
+              emailInput,
+              /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+              'Valid email address',
+              'Enter a valid email address'
+            );
+          }
+        
+          // ✅ Password validation (min 8 chars, upper, lower, number, special char)
+          const passwordInput = document.querySelector('input[name="password"]');
+          if (passwordInput) {
+            handleValidation(
+              passwordInput,
+              /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/,
+              'Strong password',
+              'Password must be at least 8 characters, include uppercase, lowercase, a number, and a special character'
+            );
+          }
+        
+          // Prevent form submission if any validation fails
+          const form = document.querySelector('form');
+          if (form) {
+            form.addEventListener('submit', function (e) {
+              let isValid = true;
+              validators.forEach(validateFn => {
+                if (!validateFn()) isValid = false;
+              });
+              if (!isValid) {
+                e.preventDefault();
+                alert("❌ Please fill all required fields and fix validation errors.");
+              }
+            });
+          }
+        });
+    </script>
+</body>
+</div>
+</html>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends 'guideheader.html' %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Private Guide Registration</title>
+  {% comment %} <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"> {% endcomment %}
+  <style>
+    body {
+      background: linear-gradient(to right, #c9d6ff, #e2e2e2);
+      font-family: 'Segoe UI', sans-serif;
+    }
+    .registration-card {
+      max-width: 700px;
+      margin: auto;
+      background: #ffffff;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      margin-top: 60px;
+      margin-bottom: 60px;
+    }
+    .registration-card h3 {
+      font-weight: 600;
+      color: #007bff;
+      margin-bottom: 25px;
+    }
+    .form-control:focus {
+      box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+    }
+    .btn-custom {
+      background-color: #007bff;
+      color: white;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="registration-card">
+      {% comment %} <h3 class="text-center">Register as Private Guide</h3> {% endcomment %}
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        <div class="row">
+          <div class="col-md-6">{{ form.name.label_tag }}{{ form.name }}</div>
+          <div class="col-md-6">{{ form.contact.label_tag }}{{ form.contact }}</div>
+        </div>
+        <div class="row mt-3">
+          <div class="col-md-6">{{ form.location.label_tag }}{{ form.location }}</div>
+          <div class="col-md-6">{{ form.experience.label_tag }}{{ form.experience }}</div>
+        </div>
+        <div class="row mt-3">
+          <div class="col-md-6">{{ form.amountperday.label_tag }}{{ form.amountperday }}</div>
+        </div>
+
+        <hr class="my-4">
+        <h5>Login Details</h5>
+        <div class="row">
+          <div class="col-md-6">{{ form2.email.label_tag }}{{ form2.email }}</div>
+          <div class="col-md-6">{{ form2.password.label_tag }}{{ form2.password }}</div>
+        </div>
+
+        <div class="mt-4">
+          <button type="submit" class="btn btn-custom w-100">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Validation Script (same as previous one) -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const validators = [];
+
+      function handleValidation(input, pattern, validMsg, invalidMsg) {
+        const feedback = document.createElement('small');
+        feedback.style.display = 'block';
+        input.parentNode.appendChild(feedback);
+
+        function validate() {
+          const value = input.value.trim();
+          if (!value) {
+            feedback.textContent = '❌ This field is required';
+            feedback.style.color = 'red';
+            return false;
+          } else if (!pattern.test(value)) {
+            feedback.textContent = '❌ ' + invalidMsg;
+            feedback.style.color = 'red';
+            return false;
+          } else {
+            feedback.textContent = '✅ ' + validMsg;
+            feedback.style.color = 'green';
+            return true;
+          }
+        }
+
+        input.addEventListener('input', validate);
+        validators.push(validate);
+      }
+
+      const nameInput = document.querySelector('input[name="name"]');
+      if (nameInput) {
+        handleValidation(nameInput, /^[A-Za-z ]+$/, 'Valid name', 'Only letters and spaces allowed');
+      }
+
+      const contactInput = document.querySelector('input[name="contact"]');
+      if (contactInput) {
+        handleValidation(contactInput, /^\d{10}$/, 'Valid phone number', 'Enter 10-digit phone number');
+      }
+
+      const emailInput = document.querySelector('input[name="email"]');
+      if (emailInput) {
+        handleValidation(emailInput, /^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Valid email', 'Invalid email format');
+      }
+
+      const passwordInput = document.querySelector('input[name="password"]');
+      if (passwordInput) {
+        handleValidation(passwordInput, /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/, 'Strong password', 'Password must have 8+ characters, upper, lower, number, and special char');
+      }
+
+      const form = document.querySelector('form');
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          let isValid = true;
+          validators.forEach(fn => { if (!fn()) isValid = false; });
+          if (!isValid) {
+            e.preventDefault();
+            alert("❌ Please correct all errors before submitting.");
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
+{% endblock %}

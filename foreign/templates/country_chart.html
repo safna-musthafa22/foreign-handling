@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Country Insights - Embassy</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            background: linear-gradient(to right, #f1f4f9, #dff3fc);
+            font-family: 'Segoe UI', sans-serif;
+            color: #2c3e50;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 400;
+            margin: 40px 0 30px;
+            color: #1c1c1c;
+        }
+
+        .chart-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 400px;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        .country-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .country-card:hover {
+            transform: scale(1.03);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .flag-icon {
+            width: 40px;
+            height: 28px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+        }
+
+        .country-name {
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: #333;
+        }
+
+        .count {
+            margin-top: 6px;
+            font-size: 0.95rem;
+            color: #0d6efd;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 24px;
+            padding: 0 10px;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin: 50px 0 30px;
+            color: #888;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Scroll to top button */
+        #scrollTopBtn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 100;
+            display: none;
+            background-color: #0d6efd;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 42px;
+            height: 42px;
+            font-size: 18px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+        }
+
+        #scrollTopBtn:hover {
+            background-color: #084298;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <!-- Title -->
+        <div class="section-title">Overview of Foreigners by Country</div>
+
+        <!-- Chart Section -->
+        <div class="chart-wrapper">
+            <canvas id="countryChart" width="300" height="300"></canvas>
+        </div>
+
+        <!-- Grid Cards -->
+        <div class="section-title">Country Insights</div>
+        <div class="card-grid mb-5">
+            {% for item in country_data %}
+            <div class="country-card">
+                {% if item.code %}
+                <img class="flag-icon" src="https://flagcdn.com/48x36/{{ item.code }}.png" alt="{{ item.name }}">
+                {% else %}
+                <i class="fas fa-flag fa-lg text-muted mb-2"></i>
+                {% endif %}
+                <div class="country-name">{{ item.name }}</div>
+                <div class="count">{{ item.total }} foreigner{{ item.total|pluralize }}</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- <div class="footer-note">Data reflects the latest embassy registrations.</div> -->
+    </div>
+
+    <!-- Scroll to top button -->
+    <button id="scrollTopBtn" onclick="scrollToTop()">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <script>
+        const ctx = document.getElementById('countryChart').getContext('2d');
+
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: {{ countries| safe }},
+            datasets: [{
+                label: 'Foreigners',
+                data: {{ totals| safe }},
+            backgroundColor: [
+                '#0d6efd', '#6610f2', '#6f42c1', '#d63384', '#dc3545',
+                '#fd7e14', '#ffc107', '#198754', '#20c997', '#0dcaf0'
+            ],
+            borderWidth: 1,
+            hoverOffset: 10
+            }]
+        },
+            options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function (context) {
+                            return `${context.label}: ${context.parsed} people`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+        // Scroll to top logic
+        const scrollBtn = document.getElementById("scrollTopBtn");
+        window.onscroll = function () {
+            if (document.body.scrollTop > 200 || document.documentElement.scrollTop > 200) {
+                scrollBtn.style.display = "block";
+            } else {
+                scrollBtn.style.display = "none";
+            }
+        };
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+
+</body>
+
+</html>

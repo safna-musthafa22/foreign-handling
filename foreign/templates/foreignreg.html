@@ -1,0 +1,192 @@
+{% extends 'header.html' %}
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="card shadow-lg p-4">
+        {% comment %} <h2 class="text-center text-primary mb-4">Foreigner Registration</h2> {% endcomment %}
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label required-field">Full Name</label>
+                    {{ form.name }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label required-field">Gender</label>
+                    {{ form.gender }}
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label required-field">Date of Birth</label>
+                    {{ form.dateofbirth }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label required-field">Contact</label>
+                    {{ form.contact }}
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label required-field">Address</label>
+                {{ form.address }}
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label required-field">Country</label>
+                    {{ form.country }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label required-field">Passport (PDF)</label>
+                    {{ form.passport }}
+                </div>
+            </div>
+
+            {% comment %} <h4 class="mt-4 mb-3">Login Information</h4> {% endcomment %}
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label required-field">Email</label>
+                    {{ form2.email }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label required-field">Password</label>
+                    {{ form2.password }}
+                </div>
+            </div>
+            <center>
+            <div class="d-grid">
+                <button type="submit" class="btn btn-primary btn-lg">Register</button>
+            </div>
+          </center>
+        </form>
+    </div>
+</div>
+
+<style>
+    .required-field::after {
+        content: " *";
+        color: red;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const validators = [];
+
+  function handleValidation(input, pattern, validMsg, invalidMsg) {
+    const feedback = document.createElement('small');
+    feedback.style.display = 'block';
+    input.parentNode.appendChild(feedback);
+
+    function validate() {
+      const value = input.value.trim();
+      if (!value) {
+        feedback.textContent = '❌ This field is required';
+        feedback.style.color = 'red';
+        return false;
+      } else if (!pattern.test(value)) {
+        feedback.textContent = '❌ ' + invalidMsg;
+        feedback.style.color = 'red';
+        return false;
+      } else {
+        feedback.textContent = '✅ ' + validMsg;
+        feedback.style.color = 'green';
+        return true;
+      }
+    }
+
+    input.addEventListener('input', validate);
+    validators.push(validate);
+  }
+
+  const nameInput = document.querySelector('input[name="name"]');
+  if (nameInput) {
+    handleValidation(
+      nameInput,
+      /^[A-Za-z ]+$/,
+      'Valid name',
+      'Name must contain only letters and spaces'
+    );
+  }
+
+  const contactInput = document.querySelector('input[name="contact"]');
+  if (contactInput) {
+    handleValidation(
+      contactInput,
+      /^\d{10}$/,
+      'Valid phone number',
+      'Enter a valid 10-digit phone number'
+    );
+  }
+
+  const emailInput = document.querySelector('input[name="email"]');
+  if (emailInput) {
+    handleValidation(
+      emailInput,
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+      'Valid email address',
+      'Enter a valid email address'
+    );
+  }
+
+  const passwordInput = document.querySelector('input[name="password"]');
+  if (passwordInput) {
+    handleValidation(
+      passwordInput,
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/,
+      'Strong password',
+      'Password must include uppercase, lowercase, number & special char'
+    );
+  }
+
+  const requiredFields = ['address', 'country', 'gender', 'dateofbirth', 'passport'];
+  requiredFields.forEach(fieldName => {
+    const input = document.querySelector(`[name="${fieldName}"]`);
+    if (input) {
+      const feedback = document.createElement('small');
+      feedback.style.display = 'block';
+      input.parentNode.appendChild(feedback);
+
+      input.addEventListener('input', function () {
+        if (input.value.trim() === '') {
+          feedback.textContent = '❌ This field is required';
+          feedback.style.color = 'red';
+        } else {
+          feedback.textContent = '';
+        }
+      });
+    }
+  });
+
+  const form = document.querySelector('form');
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      let isValid = true;
+      validators.forEach(validateFn => {
+        if (!validateFn()) isValid = false;
+      });
+
+      requiredFields.forEach(fieldName => {
+        const input = document.querySelector(`[name="${fieldName}"]`);
+        if (input && input.value.trim() === '') {
+          isValid = false;
+          const feedback = input.parentNode.querySelector('small');
+          if (feedback) {
+            feedback.textContent = '❌ This field is required';
+            feedback.style.color = 'red';
+          }
+        }
+      });
+
+      if (!isValid) {
+        e.preventDefault();
+        alert("❌ Please fill all required fields and fix validation errors.");
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

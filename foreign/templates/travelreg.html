@@ -1,0 +1,255 @@
+{% extends 'travelagencyheader.html' %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Agency Registration</title>
+    <style>
+        /* body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        } */
+        .container_b {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            display: block;
+            width: 100%;
+            margin-top: 20px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        small {
+            margin-top: 5px;
+            display: block;
+        }
+        .form-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        .form-section h3 {
+            color: #444;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+  <div class="py-5">
+    <div class="container_b">
+        <br>
+        {% comment %} <h2>Travel Agency Registration</h2> {% endcomment %}
+        <form method="post" action="">
+            {% csrf_token %}
+            
+            
+            
+            <div class="form-section">
+                <h3>Agency Information</h3>
+                <div class="form-group">
+                    <label for="id_agencyname">Agency Name:</label>
+                    {{ form.agencyname }}
+                </div>
+                <div class="form-group">
+                    <label for="id_address">Address:</label>
+                    {{ form.address }}
+                </div>
+                <div class="form-group">
+                    <label for="id_district">District:</label>
+                    {{ form.district }}
+                </div>
+                <div class="form-group">
+                    <label for="id_city">City:</label>
+                    {{ form.city }}
+                </div>
+                <div class="form-group">
+                    <label for="id_contact">Contact Number:</label>
+                    {{ form.contact }}
+                </div>
+            </div>
+
+            <div class="form-section">
+                {% comment %} <h3>Login Information</h3> {% endcomment %}
+                <div class="form-group">
+                    <label for="id_email">Email:</label>
+                    {{ form2.email }}
+                </div>
+                <div class="form-group">
+                    <label for="id_password">Password:</label>
+                    {{ form2.password }}
+                </div>
+            </div>
+            
+            <button type="submit">Register</button>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          const validators = [];
+        
+          // Reusable validation function
+          function handleValidation(input, pattern, validMsg, invalidMsg) {
+            const feedback = document.createElement('small');
+            feedback.style.display = 'block';
+            input.parentNode.appendChild(feedback);
+        
+            function validate() {
+              const value = input.value.trim();
+              if (!value) {
+                feedback.textContent = '❌ This field is required';
+                feedback.style.color = 'red';
+                return false;
+              } else if (!pattern.test(value)) {
+                feedback.textContent = '❌ ' + invalidMsg;
+                feedback.style.color = 'red';
+                return false;
+              } else {
+                feedback.textContent = '✅ ' + validMsg;
+                feedback.style.color = 'green';
+                return true;
+              }
+            }
+        
+            input.addEventListener('input', validate);
+            validators.push(validate);
+          }
+        
+          // ✅ Name validation (letters and spaces only)
+          const nameInput = document.querySelector('input[name="agencyname"]');
+          if (nameInput) {
+            handleValidation(
+              nameInput,
+              /^[A-Za-z ]+$/,  // No limit on characters
+              'Valid name',
+              'Name must contain only letters and spaces'
+            );
+          }
+        
+          // ✅ Contact validation (10 digits)
+          const contactInput = document.querySelector('input[name="contact"]');
+          if (contactInput) {
+            handleValidation(
+              contactInput,
+              /^\d{10}$/,
+              'Valid phone number',
+              'Enter a valid 10-digit phone number'
+            );
+          }
+        
+          // ✅ Email validation
+          const emailInput = document.querySelector('input[name="email"]');
+          if (emailInput) {
+            handleValidation(
+              emailInput,
+              /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+              'Valid email address',
+              'Enter a valid email address'
+            );
+          }
+        
+          // ✅ Password validation (min 8 chars, upper, lower, number, special char)
+          const passwordInput = document.querySelector('input[name="password"]');
+          if (passwordInput) {
+            handleValidation(
+              passwordInput,
+              /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/,
+              'Strong password',
+              'Password must be at least 8 characters, include uppercase, lowercase, a number, and a special character'
+            );
+          }
+        
+          // Real-time "This field is required" for other fields
+          const requiredFields = ['address', 'district', 'city'];
+          requiredFields.forEach(fieldName => {
+            const input = document.querySelector(`input[name="${fieldName}"]`);
+            if (input) {
+              const feedback = document.createElement('small');
+              feedback.style.display = 'block';
+              input.parentNode.appendChild(feedback);
+        
+              input.addEventListener('input', function () {
+                if (input.value.trim() === '') {
+                  feedback.textContent = '❌ This field is required';
+                  feedback.style.color = 'red';
+                } else {
+                  feedback.textContent = '';
+                }
+              });
+            }
+          });
+        
+          // Prevent form submission if any validation fails
+          const form = document.querySelector('form');
+          if (form) {
+            form.addEventListener('submit', function (e) {
+              let isValid = true;
+              validators.forEach(validateFn => {
+                if (!validateFn()) isValid = false;
+              });
+              
+              // Check required fields
+              requiredFields.forEach(fieldName => {
+                const input = document.querySelector(`input[name="${fieldName}"]`);
+                if (input && input.value.trim() === '') {
+                  isValid = false;
+                  const feedback = input.parentNode.querySelector('small');
+                  if (feedback) {
+                    feedback.textContent = '❌ This field is required';
+                    feedback.style.color = 'red';
+                  }
+                }
+              });
+              
+              if (!isValid) {
+                e.preventDefault();
+                alert("❌ Please fill all required fields and fix validation errors.");
+              }
+            });
+          }
+        });
+    </script>
+</body>
+</div>
+</html>
+{% endblock %}

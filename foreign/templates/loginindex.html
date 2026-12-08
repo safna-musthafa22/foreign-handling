@@ -1,0 +1,84 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Travel Explorer - Login</title>
+  <link rel="stylesheet" href="{% static 'Login/sign-up-login-form/dist./style.css'%}">
+  <style>
+    /* Additional tourist-themed styles */
+    body {
+      background-image: url('https://images.unsplash.com/photo-1506929562872-bb421503ef21?ixlib=rb-1.2.1&auto=format&fit=crop&w=1368&q=80');
+      background-size: cover;
+      background-position: center;
+    }
+    .main {
+      background-color: rgba(255, 255, 255, 0.9);
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+    }
+    label[for="chk"] {
+      color: #ff6b6b;
+      font-size: 2.2em;
+      margin-bottom: 30px;
+      background: linear-gradient(to right, #ff6b6b, #4ecdc4);
+      -webkit-background-clip: text;
+	  background-clip: text; 
+      -webkit-text-fill-color: transparent;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+    button {
+      background: linear-gradient(to right, #ff6b6b, #4ecdc4);
+      border: none;
+      margin-top: 20px;
+    }
+    button:hover {
+      background: linear-gradient(to right, #ff8e8e, #5fd8d0);
+      transform: scale(1.02);
+    }
+    input {
+      border: 1px solid #ddd;
+      transition: all 0.3s;
+    }
+    input:focus {
+      border-color: #4ecdc4;
+      box-shadow: 0 0 5px rgba(78, 205, 196, 0.5);
+    }
+  </style>
+</head>
+<body>
+<!-- partial:index.partial.html -->
+<!DOCTYPE html>
+<html>
+<head>
+	<title>Travel Explorer - Login</title>
+	<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500&display=swap" rel="stylesheet">
+</head>
+<body>
+	<div class="main">  	
+		<input type="checkbox" id="chk" aria-hidden="true">
+
+			<div class="signup">
+				<!-- Space for potential signup form with tourist theme -->
+			</div>
+
+			<div class="login">
+				<form method="post">
+				{% csrf_token %}
+					<label for="chk" aria-hidden="true">Travel Explorer</label>
+					<input type="email" name="email" placeholder="Your Email" required="">
+					<input type="password" name="password" placeholder="Your Password" required="">
+					<button type="submit">Begin Adventure</button>
+					<p style="text-align: center; margin-top: 20px; color: #666;">
+            <!-- <a href="#" style="color: #ff6b6b; text-decoration: none;">Explore with us</a> -->
+          </p>
+				</form>
+			</div>
+	</div>
+</body>
+</html>
+<!-- partial -->
+  
+</body>
+</html>
