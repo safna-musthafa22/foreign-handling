@@ -62,7 +62,7 @@ TEMPLATES = [
         },
     },
 ]
-
+ROOT_URLCONF = 'fhandling.urls'
 WSGI_APPLICATION = 'fhandling.wsgi.application'
 
 
